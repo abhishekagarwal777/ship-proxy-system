@@ -1,0 +1,38 @@
+# Ship Proxy Client Requirements
+# Python dependencies for the ship proxy client
+
+# Core Python libraries (these are built-in, listed for documentation)
+# socket - TCP/IP networking (built-in)
+# threading - Multi-threading support (built-in)
+# queue - Thread-safe queues (built-in)
+# struct - Binary data packing (built-in)
+# argparse - Command line argument parsing (built-in)
+# logging - Logging framework (built-in)
+# time - Time utilities (built-in)
+# sys - System-specific parameters (built-in)
+# os - Operating system interface (built-in)
+# signal - Signal handling (built-in)
+# urllib.parse - URL parsing utilities (built-in)
+# http.server - HTTP server framework (built-in)
+# socketserver - Network server framework (built-in)
+# re - Regular expressions (built-in)
+# io - Core I/O operations (built-in)
+
+# External dependencies (none required for basic functionality)
+# The ship proxy client is designed to work with Python standard library only
+
+# Optional development dependencies (uncomment if needed for development)
+# pytest>=7.0.0              # Testing framework
+# pytest-cov>=4.0.0          # Coverage reporting
+# black>=22.0.0               # Code formatting
+# flake8>=5.0.0               # Code linting
+# mypy>=1.0.0                 # Type checking
+# requests>=2.28.0            # HTTP client for testing
+
+# Optional monitoring dependencies (uncomment if needed for production monitoring)
+# prometheus-client>=0.15.0   # Prometheus metrics
+# psutil>=5.9.0               # System monitoring
+
+# Optional enhanced logging (uncomment if needed for structured logging)
+# structlog>=22.0.0           # Structured logging
+# colorlog>=6.0.0             # Colored console output

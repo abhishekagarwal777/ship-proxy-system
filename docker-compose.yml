@@ -1,0 +1,194 @@
+# Docker Compose configuration for Ship Proxy System
+# This orchestrates both the offshore proxy server and ship proxy client
+
+version: '3.8'
+
+services:
+  # Offshore Proxy Server - Runs remotely, forwards requests to internet
+  offshore-proxy:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+      args:
+        # Build arguments if needed
+        - PYTHON_VERSION=3.12
+    image: ship-proxy/offshore-proxy:latest
+    container_name: offshore-proxy-server
+    hostname: offshore-proxy
+    
+    # Port mapping - expose server port
+    ports:
+      - "${OFFSHORE_PORT:-9999}:${OFFSHORE_INTERNAL_PORT:-9999}"
+    
+    # Environment variables
+    environment:
+      - SERVER_PORT=${OFFSHORE_INTERNAL_PORT:-9999}
+      - BIND_ADDRESS=0.0.0.0
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - CHECK_DNS=${CHECK_DNS:-false}
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 60s
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "${OFFSHORE_INTERNAL_PORT:-9999}"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    
+    # Networks
+    networks:
+      - proxy-network
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Labels for container management
+    labels:
+      - "com.shipproxy.service=offshore-proxy"
+      - "com.shipproxy.component=server"
+      - "com.shipproxy.version=1.0"
+      - "traefik.enable=false"  # Disable Traefik if using it
+
+  # Ship Proxy Client - Runs on ship, connects to offshore server
+  ship-proxy:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        # Build arguments if needed
+        - PYTHON_VERSION=3.12
+    image: ship-proxy/ship-proxy:latest
+    container_name: ship-proxy-client
+    hostname: ship-proxy
+    
+    # Port mapping - expose client proxy port
+    ports:
+      - "${SHIP_PROXY_PORT:-8080}:${SHIP_PROXY_INTERNAL_PORT:-8080}"
+    
+    # Environment variables
+    environment:
+      - OFFSHORE_HOST=offshore-proxy
+      - OFFSHORE_PORT=${OFFSHORE_INTERNAL_PORT:-9999}
+      - PROXY_PORT=${SHIP_PROXY_INTERNAL_PORT:-8080}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - WAIT_FOR_OFFSHORE=true
+    
+    # Dependencies - wait for offshore server
+    depends_on:
+      offshore-proxy:
+        condition: service_healthy
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 60s
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${SHIP_PROXY_INTERNAL_PORT:-8080}"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    
+    # Networks
+    networks:
+      - proxy-network
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Labels for container management
+    labels:
+      - "com.shipproxy.service=ship-proxy"
+      - "com.shipproxy.component=client"
+      - "com.shipproxy.version=1.0"
+      - "traefik.enable=false"  # Disable Traefik if using it
+
+  # Optional: Test service to verify the proxy system works
+  test-service:
+    image: nginx:alpine
+    container_name: proxy-test-nginx
+    profiles: ["test"]  # Only run when explicitly requested
+    ports:
+      - "8888:80"
+    networks:
+      - proxy-network
+    environment:
+      - NGINX_HOST=localhost
+      - NGINX_PORT=80
+    labels:
+      - "com.shipproxy.service=test"
+      - "com.shipproxy.component=test-server"
+
+# Networks configuration
+networks:
+  proxy-network:
+    driver: bridge
+    name: ship-proxy-network
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.20.0.0/16
+          gateway: 172.20.0.1
+    labels:
+      - "com.shipproxy.network=main"
+
+# Volumes configuration (if needed for persistent data)
+volumes:
+  # Log volumes for persistent logging
+  offshore-logs:
+    driver: local
+    name: offshore-proxy-logs
+    labels:
+      - "com.shipproxy.volume=logs"
+      - "com.shipproxy.service=offshore-proxy"
+  
+  ship-logs:
+    driver: local
+    name: ship-proxy-logs
+    labels:
+      - "com.shipproxy.volume=logs"
+      - "com.shipproxy.service=ship-proxy"
+
+# Configuration for development override
+# Create docker-compose.override.yml for local development customizations

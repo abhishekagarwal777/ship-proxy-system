@@ -1,0 +1,62 @@
+# Offshore Proxy Server Requirements
+# Python dependencies for the offshore proxy server
+
+# Core Python libraries (these are built-in, listed for documentation)
+# socket - TCP/IP networking (built-in)
+# struct - Binary data packing/unpacking (built-in)
+# threading - Multi-threading support (built-in)
+# logging - Logging framework (built-in)
+# argparse - Command line argument parsing (built-in)
+# http.client - HTTP client for forwarding requests (built-in)
+# ssl - SSL/TLS support for HTTPS (built-in)
+# urllib.parse - URL parsing utilities (built-in)
+# time - Time utilities (built-in)
+# sys - System-specific parameters (built-in)
+# os - Operating system interface (built-in)
+# signal - Signal handling (built-in)
+# select - I/O multiplexing for CONNECT tunneling (built-in)
+# re - Regular expressions (built-in)
+
+# External dependencies (none required for basic functionality)
+# The offshore proxy server is designed to work with Python standard library only
+
+# Optional production enhancements (uncomment if needed for production environments)
+# requests>=2.31.0             # Alternative HTTP client with better connection pooling
+# urllib3>=2.0.0               # Advanced HTTP client features and connection management
+# certifi>=2023.5.7            # Updated CA certificate bundle for SSL verification
+
+# Optional development dependencies (uncomment if needed for development)
+# pytest>=7.4.0               # Testing framework
+# pytest-asyncio>=0.21.0      # Async testing support
+# pytest-cov>=4.1.0           # Coverage reporting
+# black>=23.0.0                # Code formatting
+# flake8>=6.0.0                # Code linting
+# mypy>=1.5.0                  # Type checking
+# requests>=2.31.0             # HTTP client for testing integration
+
+# Optional monitoring and observability (uncomment if needed for production monitoring)
+# prometheus-client>=0.17.0    # Prometheus metrics collection
+# psutil>=5.9.0                # System resource monitoring
+# structlog>=23.1.0            # Structured logging for better log analysis
+
+# Optional performance enhancements (uncomment if needed for high-load scenarios)
+# uvloop>=0.17.0               # High-performance event loop (Unix only)
+# aiohttp>=3.8.0               # Async HTTP client/server (for async version)
+# httpx>=0.24.0                # Modern async HTTP client
+
+# Optional security enhancements (uncomment if needed for enhanced security)
+# cryptography>=41.0.0         # Cryptographic utilities
+# pyopenssl>=23.0.0            # OpenSSL bindings for advanced TLS features
+
+# Optional caching (uncomment if needed for response caching)
+# redis>=4.6.0                 # Redis client for caching
+# memcached>=1.59              # Memcached client for caching
+
+# Optional configuration management (uncomment if needed for complex deployments)
+# pyyaml>=6.0                  # YAML configuration file support
+# python-dotenv>=1.0.0         # Environment variable management from .env files
+
+# Optional async support (uncomment if converting to async version)
+# asyncio - Built-in async framework (built-in Python 3.7+)
+# aiofiles>=23.1.0             # Async file operations
+# aiohttp>=3.8.0               # Async HTTP framework
